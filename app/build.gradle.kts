@@ -1,16 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
 }
 
+val versionProps = Properties().apply { val f = rootProject.file("version.properties"); if (f.exists()) f.inputStream().use { load(it) } }
+val appVersionName = ((findProperty("versionName") as String?) ?: versionProps.getProperty("versionName") ?: "1.61.0").trim()
+val appVersionCode = ((findProperty("versionCode") as String?)?.toIntOrNull() ?: versionProps.getProperty("versionCode")?.toIntOrNull() ?: 61)
+val releaseKeystore: String? = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 android {
     namespace = "com.dskmusic.dsklofi"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.dskmusic.dsklofi"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 61
         versionName = "1.61"
 
@@ -24,8 +30,20 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
