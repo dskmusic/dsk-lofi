@@ -19,3 +19,5 @@ local.properties
 
 # Ignorar archivos comprimidos RAR
 *.rar
+_backup_api36/
+compilar_*.bat
